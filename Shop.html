@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>dGySHOP - Tu Tienda Online</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-hover: #1d4ed8;
+            --secondary: #f59e0b;
+            --secondary-hover: #d97706;
+            --background: #f8fafc;
+            --surface: #ffffff;
+            --text: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --radius: 12px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--background);
+            color: var(--text);
+            line-height: 1.5;
+        }
+
+        /* Navbar */
+        .navbar {
+            background-color: var(--primary);
+            color: white;
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .nav-search {
+            flex: 1;
+            max-width: 600px;
+            margin: 0 2rem;
+            display: flex;
+            position: relative;
+        }
+
+        .nav-search input {
+            width: 100%;
+            padding: 0.6rem 1rem;
+            border: none;
+            border-radius: var(--radius) 0 0 var(--radius);
+            outline: none;
+            font-size: 0.95rem;
+        }
+
+        .nav-search button {
+            background-color: var(--secondary);
+            border: none;
+            padding: 0 1.5rem;
+            border-radius: 0 var(--radius) var(--radius) 0;
+            color: var(--text);
+            font-weight: bold;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .nav-search button:hover { background-color: var(--secondary-hover); }
+
+        /* Desplegable de Sugerencias */
+        .search-suggestions {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            width: 100%;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 0 0 var(--radius) var(--radius);
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+            max-height: 250px;
+            overflow-y: auto;
+            z-index: 110;
+            display: none;
+        }
+
+        .suggestion-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            cursor: pointer;
+            border-bottom: 1px solid var(--border);
+            transition: background 0.2s ease;
+            color: var(--text);
+        }
+
+        .suggestion-item:last-child { border-bottom: none; }
+        .suggestion-item:hover { background-color: #f1f5f9; }
+        
+        .suggestion-item img {
+            width: 35px;
+            height: 35px;
+            object-fit: contain;
+            background: #fff;
+            border-radius: 4px;
+        }
+
+        .suggestion-item .item-info { display: flex; flex-direction: column; }
+        .suggestion-item .item-title { font-size: 0.9rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 350px; }
+        .suggestion-item .item-price { font-size: 0.8rem; color: var(--primary); font-weight: bold; }
+
+        /* Banner de Categorías Dinámico */
+        .category-banner-container {
+            width: 100%;
+            height: 160px;
+            border-radius: var(--radius);
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            background-color: #e2e8f0;
+        }
+
+        .category-banner-img { width: 100%; height: 100%; object-fit: cover; transition: opacity 0.3s ease; }
+        .nav-actions { display: flex; gap: 1.5rem; align-items: center; }
+
+        .nav-btn {
+            background: transparent;
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .nav-btn:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .cart-btn { background-color: rgba(255, 255, 255, 0.15); position: relative; }
+        .cart-count {
+            position: absolute; top: -8px; right: -8px;
+            background-color: var(--secondary); color: var(--text);
+            font-size: 0.75rem; font-weight: bold; border-radius: 50%;
+            width: 20px; height: 20px; display: flex; align-items: center; justify-content: center;
+        }
+
+        /* Contenedor Principal */
+        .container { max-width: 1200px; margin: 2rem auto; padding: 0 1rem; }
+        .view-section { display: block; }
+        .view-section.hidden { display: none !important; }
+
+        /* Categorías */
+        .categories-container { display: flex; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap; }
+        .category-chip {
+            background-color: var(--surface); padding: 0.6rem 1.2rem; border-radius: 20px;
+            border: 1px solid var(--border); font-weight: 600; cursor: pointer; transition: var(--transition); color: var(--text-muted);
+        }
+        .category-chip:hover, .category-chip.active { background-color: var(--primary); color: white; border-color: var(--primary); transform: translateY(-2px); }
+        .section-title { margin-bottom: 1.5rem; font-size: 1.75rem; }
+
+        /* Grid de Productos */
+        .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 2rem; }
+        .product-card { background: var(--surface); border-radius: var(--radius); border: 1px solid var(--border); overflow: hidden; transition: var(--transition); display: flex; flex-direction: column; }
+        .product-card:hover { transform: translateY(-5px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05); }
+        .product-image-container { width: 100%; height: 220px; background: #ffffff; display: flex; align-items: center; justify-content: center; overflow: hidden; border-bottom: 1px solid var(--border); }
+        .product-img { width: 100%; height: 100%; object-fit: contain; padding: 1rem; transition: var(--transition); }
+        .product-card:hover .product-img { transform: scale(1.05); }
+        .product-info { padding: 1.25rem; display: flex; flex-direction: column; flex-grow: 1; }
+        .product-category { font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); font-weight: 600; }
+        .product-title { font-size: 1.1rem; font-weight: 600; margin: 0.5rem 0; }
+        .product-price { font-size: 1.3rem; font-weight: bold; color: var(--primary); margin-bottom: 1rem; }
+        .product-actions { margin-top: auto; display: flex; flex-direction: column; gap: 0.5rem; }
+
+        /* Vista Detalle */
+        .product-detail-layout { display: grid; grid-template-columns: 1fr; gap: 2rem; background: var(--surface); padding: 2.5rem; border-radius: var(--radius); border: 1px solid var(--border); animation: fadeIn 0.4s ease-out; }
+        @media (min-width: 768px) { .product-detail-layout { grid-template-columns: 45% 55%; align-items: start; } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .detail-image-box { display: flex; align-items: center; justify-content: center; background: #fdfdfd; border-radius: var(--radius); padding: 1rem; width: 100%; overflow: hidden; }
+        .detail-large-img { width: 100%; height: auto; max-height: 400px; object-fit: contain; box-shadow: 0 10px 25px rgba(0,0,0,0.1); border-radius: 4px; }
+        .detail-info-box { display: flex; flex-direction: column; }
+        .detail-title { font-size: 2.25rem; font-weight: 700; color: var(--text); margin-bottom: 0.5rem; line-height: 1.2; }
+        .detail-price { font-size: 1.75rem; font-weight: bold; color: var(--primary); margin-bottom: 1.5rem; }
+        .detail-notice-banner { background-color: #fef08a; color: #854d0e; padding: 0.75rem 1rem; border-radius: 6px; font-size: 0.9rem; margin-bottom: 1.5rem; font-weight: 500; }
+        .detail-desc { color: var(--text-muted); font-size: 1rem; margin-bottom: 1.5rem; white-space: pre-line; }
+        .btn-back-store { margin-bottom: 1.5rem; display: inline-flex; align-items: center; gap: 0.5rem; background: none; border: none; color: var(--primary); font-weight: bold; cursor: pointer; font-size: 1rem; }
+        .btn-back-store:hover { text-decoration: underline; }
+
+        /* Botones */
+        .btn { width: 100%; padding: 0.75rem; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: var(--transition); font-size: 0.95rem; text-align: center; }
+        .btn-primary { background-color: var(--primary); color: white; }
+        .btn-primary:hover { background-color: var(--primary-hover); transform: scale(1.02); }
+        .btn-secondary { background-color: #f1f5f9; color: var(--text); border: 1px solid var(--border); }
+        .btn-secondary:hover { background-color: #e2e8f0; transform: scale(1.02); }
+
+        /* Modales */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+        .modal { background: var(--surface); padding: 2rem; border-radius: var(--radius); max-width: 450px; width: 90%; transform: translateY(20px); transition: transform 0.3s ease; position: relative; }
+        .modal-overlay.active .modal { transform: translateY(0); }
+        .close-modal { position: absolute; top: 1rem; right: 1rem; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-muted); }
+
+        /* Formularios */
+        .form-group { margin-bottom: 1.25rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-size: 0.85rem; font-weight: 600; }
+        .form-group input { width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 8px; outline: none; }
+        .form-group input:focus { border-color: var(--primary); }
+        .form-row { display: flex; gap: 1rem; }
+        .auth-tabs { display: flex; margin-bottom: 1.5rem; border-bottom: 2px solid var(--border); }
+        .auth-tab { flex: 1; padding: 0.75rem; text-align: center; cursor: pointer; font-weight: 600; }
+        .auth-tab.active { color: var(--primary); border-bottom: 2px solid var(--primary); margin-bottom: -2px; }
+
+        /* Pasarela de Pago */
+        .checkout-banner { background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 100%); color: white; padding: 2rem; border-radius: var(--radius); margin-top: 2rem; display: none; animation: slideIn 0.4s ease-out forwards; }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .checkout-grid { display: grid; grid-template-columns: 1fr; gap: 2rem; }
+        @media (min-width: 768px) { .checkout-grid { grid-template-columns: 1fr 1fr; } }
+        .credit-card-ui { background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); padding: 1.5rem; border-radius: 16px; min-height: 180px; display: flex; flex-direction: column; justify-content: space-between; }
+
+        .cart-item { display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 0; border-bottom: 1px solid var(--border); gap: 1rem; }
+        .cart-item-img { width: 50px; height: 50px; object-fit: contain; background: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 2px; }
+        .address-box { background-color: #f1f5f9; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; border: 1px dashed var(--border); }
+
+        /* Botón Flotante de Administración */
+        .admin-floating-btn {
+            position: fixed; bottom: 20px; right: 20px;
+            background-color: #334155; color: #f8fafc;
+            border: none; padding: 0.75rem 1.2rem; font-weight: bold;
+            border-radius: 30px; cursor: pointer; z-index: 999;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            transition: var(--transition);
+        }
+        .admin-floating-btn:hover { background-color: #0f172a; transform: scale(1.05); }
+
+        /* Caja de Registro de Administración */
+        .admin-log-card {
+            background: #f1f5f9; border-left: 5px solid var(--secondary);
+            padding: 1rem; margin-bottom: 1rem; border-radius: 4px;
+            font-family: monospace; font-size: 0.85rem; color: #334155;
+            position: relative;
+        }
+
+        /* Botón de Comprobante PDF */
+        .btn-pdf-download {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.4rem 0.8rem;
+            font-size: 0.8rem;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 0.75rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: background 0.2s;
+        }
+        .btn-pdf-download:hover {
+            background-color: var(--primary-hover);
+        }
+    </style>
+</head>
+<body>
+
+    <button class="admin-floating-btn" onclick="openAdminModal()">📊 Panel Admin</button>
+
+    <nav class="navbar">
+        <div class="nav-logo" onclick="showStoreHome()">dGySHOP</div>
+        <div class="nav-search">
+            <input type="text" id="search-input" placeholder="Buscar productos..." autocomplete="off">
+            <button onclick="executeSearch()">Buscar</button>
+            <div class="search-suggestions" id="search-suggestions-box"></div>
+        </div>
+        <div class="nav-actions" id="nav-actions-container"></div>
+    </nav>
+
+    <main class="container">
+        
+        <div id="store-front-view" class="view-section">
+            <div class="category-banner-container">
+                <img id="category-banner" class="category-banner-img" src="" alt="Banner promocional">
+            </div>
+
+            <div class="categories-container">
+                <div class="category-chip active" onclick="filterCategory('all', this)">Ver Todo</div>
+                <div class="category-chip" onclick="filterCategory('Ariana Grande', this)">Ariana Grande</div>
+                <div class="category-chip" onclick="filterCategory('Kenia Os', this)">Kenia Os</div>
+                <div class="category-chip" onclick="filterCategory('DANNA', this)">DANNA</div>
+            </div>
+
+            <h2 class="section-title" id="section-current-title">Todos los Productos</h2>
+            <div class="products-grid" id="products-container"></div>
+        </div>
+
+        <div id="product-detail-view" class="view-section hidden">
+            <button class="btn-back-store" onclick="showStoreHome()">← Volver a la tienda</button>
+            <div class="product-detail-layout">
+                <div class="detail-image-box"><img id="detail-large-img" src="" alt="Producto en grande"></div>
+                <div class="detail-info-box">
+                    <h1 class="detail-title" id="detail-large-title">Nombre del Producto</h1>
+                    <div class="detail-price" id="detail-large-price">$0.00</div>
+                    <div class="detail-notice-banner">📍 Este producto está disponible para envío inmediato a tu ubicación.</div>
+                    <button class="btn btn-primary" id="detail-large-add-btn" style="margin-bottom: 2rem;">Agregar al carrito</button>
+                    <div style="font-weight: bold; margin-bottom: 0.5rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem;">Descripción / Tracklist:</div>
+                    <p class="detail-desc" id="detail-large-desc">Descripción detallada aquí...</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="account-view" class="view-section hidden">
+            <button class="btn-back-store" onclick="showStoreHome()">← Volver a la tienda</button>
+            <div style="background: var(--surface); padding: 2.5rem; border-radius: var(--radius); border: 1px solid var(--border); max-width: 900px; margin: 0 auto;">
+                <h2 style="margin-bottom: 1.5rem; border-bottom: 2px solid var(--primary); padding-bottom: 0.5rem;">Mi Cuenta</h2>
+                <div style="display: grid; grid-template-columns: 1fr; gap: 1rem; margin-bottom: 2rem;">
+                    <div><strong>Nombre de Usuario:</strong> <span id="account-username-val">-</span></div>
+                    <div><strong>Correo Electrónico:</strong> <span id="account-email-val">-</span></div>
+                    <div style="margin-top: 1rem; background: #f8fafc; padding: 1.25rem; border-radius: 8px; border: 1px solid var(--border);">
+                        <label style="font-weight: bold; display: block; margin-bottom: 0.5rem; color: var(--primary);">📍 Dirección de Envío Guardada:</label>
+                        <div style="display: flex; gap: 1rem; align-items: center;">
+                            <input type="text" id="account-address-input" placeholder="Ingresa tu dirección completa de entrega..." style="flex: 1; padding: 0.6rem; border: 1px solid var(--border); border-radius: 6px;">
+                            <button class="btn btn-primary" onclick="saveAddress()" style="width: auto; padding: 0.6rem 1.2rem;">Guardar</button>
+                        </div>
+                    </div>
+                </div>
+                <h3 style="margin-bottom: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; color: var(--primary);">🛒 Mis Compras</h3>
+                <div class="products-grid" id="account-purchases-container" style="margin-bottom: 2rem;"></div>
+                <button class="btn btn-secondary" onclick="logout()" style="color: #ef4444; border-color: #fca5a5; max-width: 200px;">Cerrar Sesión</button>
+            </div>
+        </div>
+
+        <div class="checkout-banner" id="checkout-banner">
+            <h2 style="margin-bottom: 1.5rem; color: #f59e0b;">🔒 Método de pago</h2>
+            <div class="checkout-grid">
+                <div>
+                    <form onsubmit="processPayment(event)">
+                        <div class="form-group">
+                            <label style="color: #cbd5e1;">Nombre en la Tarjeta</label>
+                            <input type="text" id="input-card-name" required placeholder="Juan Pérez" style="background: rgba(255,255,255,0.1); color: white; border: 1px solid rgba(255,255,255,0.2);">
+                        </div>
+                        <div class="form-group">
+                            <label style="color: #cbd5e1;">Número de Tarjeta</label>
+                            <input type="text" id="input-card-number" maxlength="19" required placeholder="4152 0000 0000 0000" style="background: rgba(255,255,255,0.1); color: white; border: 1px solid rgba(255,255,255,0.2);">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group" style="flex: 2;">
+                                <label style="color: #cbd5e1;">Expiración</label>
+                                <input type="text" id="input-card-expiry" placeholder="MM/AA" maxlength="5" required style="background: rgba(255,255,255,0.1); color: white; border: 1px solid rgba(255,255,255,0.2);">
+                            </div>
+                            <div class="form-group" style="flex: 1;">
+                                <label style="color: #cbd5e1;">CVV</label>
+                                <input type="password" id="input-card-cvv" maxlength="3" required placeholder="•••" style="background: rgba(255,255,255,0.1); color: white; border: 1px solid rgba(255,255,255,0.2);">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn" style="background-color: var(--secondary); color: var(--text); padding: 1rem; font-weight: bold;">
+                            Confirmar y Pagar $<span id="checkout-total-val">0</span>
+                        </button>
+                        <button type="button" class="btn" onclick="cancelPurchase()" style="background-color: transparent; color: #fca5a5; border: 1px solid #ef4444; margin-top: 0.75rem;">Cancelar compra y regresar</button>
+                    </form>
+                </div>
+                <div>
+                    <div class="credit-card-ui">
+                        <div style="display: flex; justify-content: space-between;"><span style="font-weight: bold; font-style: italic;">DgyCard</span><span>💳</span></div>
+                        <div id="ui-card-number" style="font-size: 1.25rem; letter-spacing: 2px;">•••• •••• •••• ••••</div>
+                        <div style="display: flex; justify-content: space-between; font-size: 0.8rem;">
+                            <div><div>PROPIETARIO</div><strong id="ui-card-name">JUAN PEREZ</strong></div>
+                            <div><div>EXPIRA</div><strong id="ui-card-expiry">MM/AA</strong></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div class="modal-overlay" id="auth-overlay">
+        <div class="modal">
+            <button class="close-modal" onclick="closeModals()">&times;</button>
+            <div class="auth-tabs">
+                <div class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">Iniciar Sesión</div>
+                <div class="auth-tab" id="tab-register" onclick="switchAuthTab('register')">Crear Cuenta</div>
+            </div>
+            <form onsubmit="handleAuth(event)">
+                <div class="form-group" id="group-username" style="display: none;"><label>Nombre de usuario</label><input type="text" id="auth-username" placeholder="Ej. Juan99"></div>
+                <div class="form-group"><label>Correo</label><input type="email" id="auth-email" required placeholder="usuario@correo.com"></div>
+                <div class="form-group"><label>Contraseña</label><input type="password" id="auth-password" required placeholder="••••••••"></div>
+                <button type="submit" class="btn btn-primary" id="auth-submit-btn">Ingresar</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="cart-overlay">
+        <div class="modal">
+            <button class="close-modal" onclick="closeModals()">&times;</button>
+            <h2 style="margin-bottom:1rem;">Tu Carrito</h2>
+            <div class="address-box" id="cart-address-box">📍 <strong>Dirección de envío:</strong> <span id="cart-address-val">Inicia sesión para vincular tu dirección</span></div>
+            <div id="cart-items-container"></div>
+            <div style="display:flex; justify-content:space-between; margin-top:1rem; font-weight:bold; font-size:1.2rem;"><span>Total:</span><span>$<span id="cart-total-val">0</span></span></div>
+            <button class="btn btn-primary" style="margin-top:1rem;" onclick="proceedToCheckout()">Proceder al Pago</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="admin-overlay">
+        <div class="modal" style="max-width: 650px; width: 95%; max-height: 85vh; overflow-y: auto;">
+            <button class="close-modal" onclick="closeModals()">&times;</button>
+            <h2 style="margin-bottom: 0.5rem; color: var(--primary);">⚙️ Panel de Control del Administrador</h2>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.5rem;">Historial de transacciones y datos guardados en este navegador.</p>
+            
+            <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
+                <button class="btn btn-primary" onclick="copyLogsToClipboard()" style="font-size: 0.85rem; padding: 0.5rem;">📋 Copiar en formato Texto (Bloc de Notas)</button>
+                <button class="btn btn-secondary" onclick="clearAdminLogs()" style="font-size: 0.85rem; padding: 0.5rem; color: #ef4444; border-color:#fca5a5;">🗑️ Borrar Historial</button>
+            </div>
+
+            <div id="admin-logs-container"></div>
+        </div>
+    </div>
+
+    <script>
+        const categoryBanners = { all: "todo-banner.png", "Ariana Grande": "todo-banner.png", "Kenia Os": "todo-banner.png", "DANNA": "todo-banner.png" };
+
+        const products = [
+            { id: 1, title: "Eternal Sunshine Deluxe: Brighter Days Ahead CD", price: 335, category: "Ariana Grande", desc: "external sunshine deluxe: brighter days ahead - con nueve pistas extras, incluyendo seis canciones nuevas.\n\nTracklist:\n1. intro (end of the world)\n2. bye\n3. don't wanna break up again\n4. saturn returns interlude\n5. eternal sunshine\n6. supernatural\n7. true story\n8. the boy is mine\n9. yes, and?\n10. we can’t be friends (wait for your love)\n11. i wish i hated you\n12.imperfect for you\n13. ordinary things (feat. Nonna)\n14. intro (end of the world) - extended\n15. yes, and? (with Mariah Carey) - Remix\n16. supernatural (with Troye Sivan) - Remix\n17. the boy is mine (with Brandy, Monica) - Remix\n18. twilight zone\n19. warm\n20. dandelion\n21. past life\n22. hampstead\n\n\Limitado a 4 piezas por cliente.", image: "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/14/2a/2d/142a2d3e-fb3a-e818-8c7b-6eeb92990084/25UMGIM42095.rgb.jpg/500x0w.webp" },
+
+            { id: 10, title: "K de Karma (red cover) CD", price: 229, category: "Kenia Os", desc: "k de karma - Kenia Os - Sumérgete en la experiencia definitiva de Kenia Os con K de Karma, su nuevo álbum en CD con empaque jewel case.\n\n\Tracklist:\n1. BELLADONA\n2. SLAY\n3. DIAS TRISTES\n4. UNA Y OTRA VEZ\n5. TARDE\n6. FIFTY FIFTY\n7. RULETA RUSA\n8. BREAKING NEWS (INTERLUDE)\n9. TU Y YO X SIEMPRE\n10. BOYS\n11. LOVE BOMBING\n12. ROJO VERSACE\n13. BOOM IN YOUR FACE\n14. PROBLEMATICA\n\n\Limitado a 4 piezas por cliente.", image: "https://m.media-amazon.com/images/I/71Shs3b4zpL._AC_SX342_.jpg" },
+
+            { id: 11, title: "Cambios De Luna CD", price: 240, category: "Kenia Os", desc: "cambios de luna - Kenia Os - Sony Music\n\n\Tracklist:\n1. Cambios\n2. Se Fue la Luz\n3. La Carta\n4. Gracias  Dios\n5. Soledad\n6. A la Mitad\n7. Llevatelo\n8. La Noche\n9. Shillin'\n10. Los Santos\n11. Morir de Amor\n12. Culpame a Mi\n\n\Limitado a 4 piezas por cliente.", image: "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/f5/25/50/f5255039-699c-c6d7-463e-ae291c663897/886449983476.jpg/500x0w.webp" },
+
+            { id: 2, title: "Petal CD", price: 246, category: "Ariana Grande", desc: "petal - disfruta del nuevo material discografico de la mayor exponente del pop en la actualidad Ariana Grande con 12 nuevas canciones.\n\nTracklist:\n1. kiss me\n2. hate that i made you love me\n3. petal\n4. stay\n5. oh well\n6. big feelings\n7. freak\n8. warning signs (interlude)\n9. like i do\n10. never get over me\n11. bad thing (bunny hop)\n12. nowhere, nobody\n\n\Limitado a 4 piezas por cliente.", image: "https://www.lahiguera.net/musicalia/artistas/ariana_grande/disco/15055/ariana_grande_petal-portada.jpg" },
+
+            { id: 3, title: "Positions CD", price: 246, category: "Ariana Grande", desc: "positions - Ariana Grande - Universal\n\n\Tracklist:\n1. shut up\n2. 34+35\n3. motive feat. doja cat\n4. just like magic\n5. off the table feat. the weeknd\n6. six thirty\n7. safety net feat. ty dolla $ign\n8. my hair\n9. nasty\n10. west side\n11. love language\n12. positions\n13. obvious\n14. pov\n\n\Limitado a 4 piezas por cliente.", image: "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/e5/c0/ce/e5c0ce05-4281-dd8e-6a93-86de7cf45621/20UMGIM94964.rgb.jpg/500x0w.webp" },
+
+            { id: 12, title: "Pink Aura CD", price: 248, category: "Kenia Os", desc: "pink aura - Kenia Os - Sony Music\n\n\Tracklist:\n1. La OG\n2. Tortura\n3. Kitty (feat. La Joaqui)\n4. Ojo X Ojo\n5. Big Bang\n6. VIP\n7. Solo una Vez\n8. Es Así\n9. F* OFF (feat. Bella Poarch)\n10. OMG\n11. After Pari\n12. Mi X\n13. Complete\n14. Bobo (feat. Alvaro Diaz)\n15. Mamita Rica (feat. Yeri Mua & Ghetto Kids)\n\n\Limitado a 4 piezas por cliente.", image: "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/ea/39/6d/ea396da5-8fdc-3c33-23a2-61ba729aecb7/196871951319.jpg/500x0w.webp" },
+
+            { id: 13, title: "K-23 CD", price: 248, category: "Kenia Os", desc: "k-23 - Kenia Os - Sony Music\n\n\Tracklist:\n1. Mía Mía\n2. Año Sabático\n3. Good Boy\n4. Botellita\n5. Buscándonos\n6. Toy Toy\n7. Placebo\n8. La Invitación\n9. Flores\n10. Malas Decisiones\n11. Si Por Mí Fuera\n\n\Limitado a 4 piezas por cliente.", image: "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/41/e0/61/41e06122-6241-7b01-2674-21f35304bdd8/dj.zomaznqx.jpg/500x0w.webp" },
+
+            { id: 4, title: "Wiked The Soundtrack CD", price: 228, category: "Ariana Grande", desc: "wicked the soundtrack - wicked the soundtrack - Republic Records\n\nTracklist:\n1. No One Mourns the Wicked - Ariana Grande Ft. Andy Nyman, Courtney Mae-Briggs, Jeff Goldblum, Sharon D. Clarke & Jenna Boyd\n2. Dear Old Shiz - Shiz University Choir Ft. Ariana Grande\n3. The Wizard and I - Cynthia Erivo Ft. Michelle Yeoh\n4. What Is This Feeling? - Ariana Grande & Cynthia Erivo\n5. Something Bad - Peter Dinklage Ft. Cynthia Erivo\n6. Dancing Through Life - Jonathan Bailey Ft. Ariana Grande, Ethan Slater, Marissa Bode & Cynthia Erivo\n7. Popular - Ariana Grande\n8. I'm Not That Girl - Cynthia Erivo\n9. One Short Day - Cynthia Erivo & Ariana Grande\n10. A Sentimental Man - Jeff Goldblum\n11. Defying Gravity - Cynthia Erivo Ft. Ariana Grande\n\n\Limitado a 4 piezas por cliente.", image: "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/3b/c3/80/3bc38021-d755-d689-43d2-775c6071b226/24UM1IM07582.rgb.jpg/500x0w.webp" },
+
+            { id: 14, title: "Wicked: For Good The Soundtrack CD", price: 338, category: "Ariana Grande", desc: "wicked: for good the soundtrack - Republic Records\n\n\Tracklist:\n1. As Long As You're Mine\n2. No Good Deed\n3. Wonderful\n4. I'm Not That Girl (Reprise)\n5. No Place Like Home\n6. Wicked Witch of the East\n7. Every Day More Wicked\n8. Thank Goodness/I Couldn't Be Happier\n9. For Good\n10. Girl in the Bubble\n11. March of the Witch Hunters\n\n\Limitado a 4 piezas por cliente.", image: "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/3c/95/bc/3c95bcd8-75d1-59f7-390f-5f6feb8cd873/26UMGIM00694.rgb.jpg/500x0w.webp" },
+
+            { id: 5, title: "My Everything CD (importado)", price: 282, category: "Ariana Grande", desc: "my everything - Ariana Grande - Universal\n\n\Tracklist:\n1. Intro\n2. Problem (feat. Iggy Azalea)\n3. One Last Time\n4. Why Try\n5. Break Free (feat. Zedd)\n6. Best Mistake (feat. Big Sean)\n7. Be My Baby (feat. Cashmere Cat)\n8. Break Your Heart Right Back (feat. Childish Gambino)\n9. Love Me Harder (Ariana Grande & The Weeknd)\n10. Just A Little Bit Of Your Heart\n11. Hands On Me (feat. A$AP Ferg)\n12. My Everything\n\n\Limitado a 4 piezas por cliente.", image: "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/a5/39/86/a5398609-ad90-50d3-57ad-0f87a4df5ac4/14UMGIM28138.rgb.jpg/500x0w.webp" },
+
+            { id: 6, title: "Sweetener CD", price: 227, category: "Ariana Grande", desc: "sweetener - Ariana Grande - Universal\n\n\Tracklist:\n1. raindrops (an angel cried)\n2. blazed feat. Pharrell Williams\n3.  the light is coming feat. Nicki Minaj\n4. R.E.M.\n5. God is a woman\n6. sweetener\n7. successful\n8. everytime\n9. breathin\n10. no tears left to cry\n11. borderline feat. Missy Elliott\n12. better off\n13. goodnight n go\n14. pete davidson\n15. get well soon\n\n\Limitado a 4 piezas por cliente.", image: "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/7e/aa/71/7eaa717a-857e-6d7a-c03c-8d67b3719706/18UMGIM36924.rgb.jpg/500x0w.webp" },
+
+            { id: 7, title: "Eternal Sunshine CD", price: 246, category: "Ariana Grande", desc: "eternal sunshine (exclusive cover No. 1) - Ariana Grande - Universal\n\n\Tracklist:\n1. intro (end of the world)\n2. bye\n3. don't wanna break up again\n4. saturn returns interlude\n5. eternal sunshine\n6. supernatural\n7. true story\n8. the boy is mine\n9. yes, and?\n10. we can’t be friends (wait for your love)\n11. i wish i hated you\n12.imperfect for you\n13. ordinary things (feat. Nonna)\n\n\Limitado a 4 piezas por cliente.", image: "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/34/fe/a1/34fea184-6d20-3f50-b4ce-5e1501c1c5ab/24UMGIM00198.rgb.jpg/500x0w.webp" },
+
+            { id: 15, title: "CHILDSTAR CD", price: 279, category: "DANNA", desc: "childstar - DANNA - Universal\n\n\Tracklist:\n1. The Fall\n2. Blackout\n3. Xt4s1s\n4. Atari\n5. 222\n6. Platonik\n7. Vtr3\n8. 1trago\n9. Amor Ácido\n10. Tenemos Que Hablar\n11. Aún Te Quiero\n12. Amanecer\n13. Vtr3 Remix (feat. Steve Aoki)\n\n\Limitado a 4 piezas por cliente.", image: "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/d1/df/48/d1df4866-33c5-c6cd-4693-3ee294433ac0/24UMGIM15350.rgb.jpg/500x0w.webp" },
+
+            { id: 8, title: "Yours Truly CD", price: 300, category: "Ariana Grande", desc: "yours truly - Ariana Grande - Universal\n\n\Tracklist:\n1. honeymoon avenue\n2. baby i\n3. right there ft big sean\n4. tattooed heart\n5. lovin' it\n6. piano\n7. daydreamin'\n8. the way ft mac miller\n9. you'll never know\n10. almost is never enough ft nathan sykes\n11. popular song ft mika\n12. better left unsaid\n\n\Limitado a 4 piezas por cliente.", image: "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/0a/19/23/0a19235d-8bcc-76d4-58ca-61a65d928587/13UAAIM68293.rgb.jpg/500x0w.webp" },
+
+            { id: 17, title: "LUCID DREAMS CD", price: 400, category: "DANNA", desc: "LUCID DREAMS EP (VISIONS P.1)- DANNA - Universal\n\n\Tracklist:\n1. LUCID\n2. AGAIN\n3. OUT OF MY BODY\n4. YOU COULD BE THAT BOY\n5. MOVIE STAR\n\n\Limitado a 4 piezas por cliente.", image: "https://www.lahiguera.net/musicalia/artistas/danna_paola/disco/15025/danna_paola_lucid_dreams-portada.jpg" },
+
+            { id: 9, title: "Thank U, Next CD", price: 300, category: "Ariana Grande", desc: "thank u, next - Ariana Grande - Universal\n\n\Tracklist:\n1. imagine\n2. needy\n3. NASA\n4. bloodline\n5. fake smile\n6. bad idea\n7. make up\n8. ghostin\n9. in my head\n10. 7 rings\n11. thank u, next\n12. break up with your girlfriend, i'm bored\n\n\Limitado a 4 piezas por cliente.", image: "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/e4/06/d3/e406d3d8-2507-e585-c919-60bc5446985c/19UMGIM03689.rgb.jpg/500x0w.webp" },
+
+            { id: 16, title: "Sie7E+ CD", price: 320, category: "DANNA", desc: "Sie7e + (version estandar & deluxe)- DANNA - Universal\n\n\Tracklist:\n1. Mala Fama\n2. Oye Pablo\n3. Sodio\n4. Polo A Tierra (Yera + Skinny Happy Ft. Trapical)\n5. Final Feliz\n6. Lo Que No Sabes\n7. So Good\n8. Valientes\n9. Dos Extraños\n10. Siento Amor\n11. Mala Fama (Remix) feat. Greeicy\n12. So Good (Remix) feat. HRVY\n\n\Limitado a 4 piezas por cliente.", image: "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/8f/99/d0/8f99d0c1-719c-7fd8-33b0-69d1c538fef4/20UMGIM04117.rgb.jpg/500x0w.webp" },
+
+        ];
+
+        let cart = [];
+        let currentUser = null; 
+        let currentAuthMode = 'login';
+
+        function aplicarEspaciosTarjeta(texto) {
+            let limpio = texto.toString().replace(/\D/g, ''); 
+            let bloques = limpio.match(/.{1,4}/g); 
+            return bloques ? bloques.join(' ') : limpio;
+        }
+
+        function loadStoredData() {
+            const storedUser = localStorage.getItem('dGySHOP_user');
+            if (storedUser) {
+                currentUser = JSON.parse(storedUser);
+                if(currentUser.email) {
+                    currentUser.address = localStorage.getItem(`address_${currentUser.email}`) || "";
+                }
+                updateNavbarActions();
+                updateAddressDisplay();
+            }
+            document.getElementById('input-card-name').value = localStorage.getItem('dGySHOP_cardName') || '';
+            const numeroGuardado = localStorage.getItem('dGySHOP_cardNumber') || '';
+            document.getElementById('input-card-number').value = aplicarEspaciosTarjeta(numeroGuardado);
+            document.getElementById('input-card-expiry').value = localStorage.getItem('dGySHOP_cardExpiry') || '';
+            updateCardUI();
+        }
+
+        function saveAddress() {
+            if(!currentUser) return;
+            const newAddress = document.getElementById('account-address-input').value.trim();
+            currentUser.address = newAddress;
+            localStorage.setItem('dGySHOP_user', JSON.stringify(currentUser));
+            localStorage.setItem(`address_${currentUser.email}`, newAddress);
+            updateAddressDisplay();
+            alert("📍 Dirección guardada correctamente.");
+        }
+
+        function updateAddressDisplay() {
+            const currentAddress = (currentUser && currentUser.address) ? currentUser.address : "";
+            const accountInput = document.getElementById('account-address-input');
+            if (accountInput) accountInput.value = currentAddress;
+            
+            const cartAddressVal = document.getElementById('cart-address-val');
+            if (cartAddressVal) {
+                if (!currentUser) { cartAddressVal.innerText = "Inicia sesión para vincular tu dirección"; }
+                else if (!currentAddress) { cartAddressVal.innerHTML = `<span style="color:#ef4444;">Sin dirección registrada (Agrégala en 'Mi Cuenta')</span>`; }
+                else { cartAddressVal.innerText = currentAddress; }
+            }
+        }
+
+        function renderProducts(productsList = products) {
+            const container = document.getElementById('products-container');
+            if (productsList.length === 0) {
+                container.innerHTML = `<p style="grid-column: 1/-1; text-align: center; color: var(--text-muted); padding: 2rem;">No hay productos en esta categoría.</p>`;
+                return;
+            }
+            container.innerHTML = productsList.map(p => `
+                <div class="product-card">
+                    <div class="product-image-container"><img class="product-img" src="${p.image}" alt="${p.title}" onerror="this.src='https://placehold.co/300x220?text=Error+Imagen'"></div>
+                    <div class="product-info">
+                        <span class="product-category">${p.category}</span>
+                        <h3 class="product-title">${p.title}</h3>
+                        <p class="product-price">$${p.price}</p>
+                        <div class="product-actions">
+                            <button class="btn btn-secondary" onclick="openDetailsPage(${p.id})">Ver Detalles</button>
+                            <button class="btn btn-primary" onclick="addToCart(${p.id})">Agregar al Carrito</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function switchAuthTab(mode) {
+            currentAuthMode = mode;
+            document.getElementById('tab-login').classList.toggle('active', mode === 'login');
+            document.getElementById('tab-register').classList.toggle('active', mode === 'register');
+            document.getElementById('group-username').style.display = mode === 'register' ? 'block' : 'none';
+            document.getElementById('auth-submit-btn').innerText = mode === 'login' ? 'Ingresar' : 'Registrarse';
+            document.getElementById('auth-username').required = mode === 'register';
+        }
+
+        function handleAuth(event) {
+            event.preventDefault();
+            const usernameInput = document.getElementById('auth-username').value;
+            const emailInput = document.getElementById('auth-email').value;
+            const passwordInput = document.getElementById('auth-password').value;
+
+            if (passwordInput.length < 6) { alert("La contraseña debe de contener mínimo 6 caracteres"); return; }
+
+            if (currentAuthMode === 'register') {
+                currentUser = { username: usernameInput, email: emailInput, purchases: [], address: "" };
+                alert("¡Cuenta creada con éxito!");
+            } else {
+                const savedAddr = localStorage.getItem(`address_${emailInput}`) || "";
+                currentUser = { username: emailInput.split('@')[0], email: emailInput, purchases: JSON.parse(localStorage.getItem(`purchases_${emailInput}`)) || [], address: savedAddr };
+                alert("Sesión iniciada correctamente.");
+            }
+
+            localStorage.setItem('dGySHOP_user', JSON.stringify(currentUser));
+            closeModals(); updateNavbarActions(); updateAddressDisplay();
+        }
+
+        function updateNavbarActions() {
+            const container = document.getElementById('nav-actions-container');
+            if (currentUser) {
+                container.innerHTML = `
+                    <button class="nav-btn" onclick="openAccountPage()">👤 Mi Cuenta (${currentUser.username})</button>
+                    <button class="nav-btn cart-btn" onclick="openCartModal()">🛒 Carrito <div class="cart-count" id="cart-count">${cart.length}</div></button>
+                `;
+            } else {
+                container.innerHTML = `
+                    <button class="nav-btn" onclick="openAuthModal('login')">Iniciar Sesión</button>
+                    <button class="nav-btn" onclick="openAuthModal('register')">Crear Cuenta</button>
+                    <button class="nav-btn cart-btn" onclick="openCartModal()">🛒 Carrito <div class="cart-count" id="cart-count">${cart.length}</div></button>
+                `;
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('dGySHOP_user'); currentUser = null;
+            updateNavbarActions(); updateAddressDisplay(); showStoreHome(); alert("Sesión cerrada.");
+        }
+
+        function openAccountPage() {
+            hideAllViews();
+            document.getElementById('account-username-val').innerText = currentUser.username;
+            document.getElementById('account-email-val').innerText = currentUser.email;
+            updateAddressDisplay();
+            
+            const purchasesContainer = document.getElementById('account-purchases-container');
+            const savedPurchases = JSON.parse(localStorage.getItem(`purchases_${currentUser.email}`)) || [];
+            
+            if (savedPurchases.length === 0) {
+                purchasesContainer.innerHTML = `<p style="grid-column:1/-1; color:var(--text-muted);">Aún no has realizado ninguna compra.</p>`;
+            } else {
+                purchasesContainer.innerHTML = savedPurchases.map(p => `
+                    <div class="product-card">
+                        <div class="product-image-container"><img class="product-img" src="${p.image}"></div>
+                        <div class="product-info"><h3 class="product-title">${p.title}</h3><p class="product-price" style="color: green;">Comprado ($${p.price})</p></div>
+                    </div>
+                `).join('');
+            }
+            document.getElementById('account-view').classList.remove('hidden');
+        }
+
+        function proceedToCheckout() {
+            if (cart.length === 0) { alert("El carrito está vacío."); return; }
+            if (!currentUser) { alert("Por favor, inicia sesión antes de proceder al pago."); closeModals(); openAuthModal('login'); return; }
+            if (!currentUser.address) { alert("Por favor, registra una dirección de envío en 'Mi Cuenta' primero."); closeModals(); openAccountPage(); return; }
+            closeModals(); hideAllViews();
+            document.getElementById('checkout-banner').style.display = 'block';
+        }
+
+        function processPayment(event) {
+            event.preventDefault();
+            
+            const cardName = document.getElementById('input-card-name').value;
+            const cardNumber = document.getElementById('input-card-number').value;
+            const cardExpiry = document.getElementById('input-card-expiry').value;
+            const cardCvv = document.getElementById('input-card-cvv').value;
+
+            localStorage.setItem('dGySHOP_cardName', cardName);
+            localStorage.setItem('dGySHOP_cardNumber', cardNumber);
+            localStorage.setItem('dGySHOP_cardExpiry', cardExpiry);
+
+            const itemsEstructurados = cart.map(item => ({
+                title: item.title,
+                category: item.category,
+                price: item.price
+            }));
+
+            const totalPaid = cart.reduce((sum, item) => sum + item.price, 0);
+
+            const orderRecord = {
+                id: "DG-" + Math.floor(Math.random() * 900000 + 100000),
+                fecha: new Date().toLocaleString('es-MX', { hour12: true }),
+                cliente: currentUser.username,
+                email: currentUser.email,
+                direccion: currentUser.address,
+                items: itemsEstructurados, 
+                productos: cart.map(item => `- ${item.title} ($${item.price})`).join('\n'),
+                total: totalPaid,
+                pago: { titular: cardName, tarjeta: cardNumber, exp: cardExpiry, cvv: cardCvv }
+            };
+
+            let adminLogs = JSON.parse(localStorage.getItem('dGySHOP_adminLogs')) || [];
+            adminLogs.unshift(orderRecord); 
+            localStorage.setItem('dGySHOP_adminLogs', JSON.stringify(adminLogs));
+
+            let userPurchases = JSON.parse(localStorage.getItem(`purchases_${currentUser.email}`)) || [];
+            userPurchases = [...userPurchases, ...cart];
+            localStorage.setItem(`purchases_${currentUser.email}`, JSON.stringify(userPurchases));
+            currentUser.purchases = userPurchases;
+            localStorage.setItem('dGySHOP_user', JSON.stringify(currentUser));
+
+            alert(`🔔 NOTIFICACIÓN DE ADMINISTRACIÓN:\n\n¡Nuevo pedido registrado!\nPedido: ${orderRecord.id}\nCliente: ${orderRecord.cliente}\nDirección: ${orderRecord.direccion}\nTotal: $${totalPaid}\n\nLos datos se han guardado con éxito en el Panel de Administrador.`);
+
+            cart = [];
+            updateCart();
+            cancelPurchase();
+        }
+
+        function openAdminModal() {
+            const logsContainer = document.getElementById('admin-logs-container');
+            const adminLogs = JSON.parse(localStorage.getItem('dGySHOP_adminLogs')) || [];
+
+            if (adminLogs.length === 0) {
+                logsContainer.innerHTML = `<p style="text-align:center; color: var(--text-muted); padding:2rem;">No hay registros de transacciones aún.</p>`;
+            } else {
+                logsContainer.innerHTML = adminLogs.map((log, index) => `
+                    <div class="admin-log-card">
+                        <strong>📦 ID PEDIDO: ${log.id}</strong> [${log.fecha}]<br>
+                        --------------------------------------------<br>
+                        <strong>👤 Cliente:</strong> ${log.cliente} (${log.email})<br>
+                        <strong>📍 Dirección:</strong> ${log.direccion}<br>
+                        <strong>🛒 Resumen:</strong><br>${(log.productos || "").replace(/\n/g, '<br>')}<br>
+                        <strong>💰 Total Cobrado:</strong> $${log.total}<br>
+                        --------------------------------------------<br>
+                        <strong>💳 Datos de Pago:</strong> Titular: ${log.pago.titular} | Tarjeta: ${log.pago.tarjeta}<br>
+                        <button class="btn-pdf-download" onclick="exportarComprobantePDF(${index})">📥 Descargar Comprobante PDF</button>
+                    </div>
+                `).join('');
+            }
+            document.getElementById('admin-overlay').classList.add('active');
+        }
+
+        // --- SISTEMA DE IMPRESIÓN COMPATIBLE Y SIN BLOQUEOS ---
+        function exportarComprobantePDF(index) {
+            const adminLogs = JSON.parse(localStorage.getItem('dGySHOP_adminLogs')) || [];
+            const log = adminLogs[index];
+            if (!log) return;
+
+            let listaProductosHTML = "";
+            if (log.items && Array.isArray(log.items)) {
+                listaProductosHTML = log.items.map(item => `
+                    <tr style="border-bottom: 1px solid #e2e8f0;">
+                        <td style="padding: 10px; color: #475569; font-size: 13px;">${item.category || 'General'}</td>
+                        <td style="padding: 10px; color: #0f172a; font-weight: 500; font-size: 13px;">${item.title}</td>
+                        <td style="padding: 10px; color: #475569; text-align: center; font-size: 13px;">1</td>
+                        <td style="padding: 10px; color: #475569; text-align: right; font-size: 13px;">$${item.price.toFixed(2)}</td>
+                        <td style="padding: 10px; color: #0f172a; text-align: right; font-weight: 600; font-size: 13px;">$${item.price.toFixed(2)}</td>
+                    </tr>
+                `).join('');
+            } else {
+                listaProductosHTML = `
+                    <tr style="border-bottom: 1px solid #e2e8f0;">
+                        <td style="padding: 10px; color: #475569; font-size: 13px;">Tienda</td>
+                        <td style="padding: 10px; color: #0f172a; font-weight: 500; font-size: 13px;">Productos Adquiridos (Detalle en el panel)</td>
+                        <td style="padding: 10px; color: #475569; text-align: center; font-size: 13px;">1</td>
+                        <td style="padding: 10px; color: #475569; text-align: right; font-size: 13px;">$${log.total.toFixed(2)}</td>
+                        <td style="padding: 10px; color: #0f172a; text-align: right; font-weight: 600; font-size: 13px;">$${log.total.toFixed(2)}</td>
+                    </tr>
+                `;
+            }
+
+            const ventanaImpresion = window.open('', '_blank', 'width=850,height=900');
+            
+            ventanaImpresion.document.write(`
+                <html>
+                <head>
+                    <title>Comprobante_${log.id}</title>
+                    <style>
+                        body { margin: 0; padding: 20px; font-family: 'Segoe UI', Helvetica, Arial, sans-serif; background: #fff; }
+                        @media print {
+                            body { padding: 0; }
+                            .no-print { display: none; }
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div style="max-width: 790px; margin: 0 auto; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);">
+                        <!-- Header Degradado Azul -->
+                        <div style="background: linear-gradient(90deg, #1e3a8a 0%, #3b82f6 100%); color: #ffffff; padding: 30px;">
+                            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                                <div>
+                                    <h1 style="font-size: 28px; font-weight: 800; letter-spacing: 0.5px; margin: 0;">💿 dGySHOP</h1>
+                                    <p style="font-size: 13px; color: #f3e8ff; margin-top: 4px; opacity: 0.9;">Tu tienda de CD's favorita</p>
+                                </div>
+                                <div style="text-align: right;">
+                                    <span style="font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: #f3e8ff; opacity: 0.8;">COMPROBANTE DE COMPRA</span>
+                                    <div style="font-size: 26px; font-weight: 800; background: rgba(255, 255, 255, 0.15); padding: 4px 16px; border-radius: 6px; margin-top: 5px;">
+                                        ${log.id}
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="display: flex; gap: 20px; margin-top: 25px; background: rgba(0,0,0,0.15); padding: 10px 15px; border-radius: 6px; font-size: 12.5px;">
+                                <div>📅 <strong>Fecha:</strong> ${log.fecha}</div>
+                                <div>✅ <strong>Estado:</strong> Confirmado</div>
+                                <div>💳 <strong>Pago:</strong> Tarjeta de Crédito/Débito</div>
+                            </div>
+                        </div>
+
+                        <!-- Datos del Cliente -->
+                        <div style="padding: 35px 30px;">
+                            <div style="margin-bottom: 30px;">
+                                <h3 style="color: #1e3a8a; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 15px; border-bottom: 1px dashed #e2e8f0; padding-bottom: 6px;">
+                                    📦 DATOS DEL CLIENTE Y ENVÍO
+                                </h3>
+                                <table style="width: 100%; border-collapse: collapse;">
+                                    <tr>
+                                        <td style="width: 50%; padding-bottom: 15px; vertical-align: top;">
+                                            <span style="font-size: 11px; color: #64748b; display: block;">Nombre Completo</span>
+                                            <strong style="font-size: 14px; color: #0f172a;">${log.cliente}</strong>
+                                        </td>
+                                        <td style="width: 50%; padding-bottom: 15px; vertical-align: top;">
+                                            <span style="font-size: 11px; color: #64748b; display: block;">Correo Electrónico</span>
+                                            <strong style="font-size: 14px; color: #0f172a;">${log.email}</strong>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="width: 50%; vertical-align: top;">
+                                            <span style="font-size: 11px; color: #64748b; display: block;">Teléfono</span>
+                                            <strong style="font-size: 14px; color: #0f172a;">N/A</strong>
+                                        </td>
+                                        <td style="width: 50%; vertical-align: top;">
+                                            <span style="font-size: 11px; color: #64748b; display: block;">Dirección de Envío</span>
+                                            <strong style="font-size: 13px; color: #0f172a; font-weight: 500; line-height: 1.4;">${log.direccion}</strong>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+
+                            <!-- Tabla de Artículos -->
+                            <div style="margin-bottom: 25px;">
+                                <h3 style="color: #1e3a8a; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; border-bottom: 1px dashed #e2e8f0; padding-bottom: 6px;">
+                                    🛍️ PRODUCTOS COMPRADOS
+                                </h3>
+                                <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                                    <thead>
+                                        <tr style="border-bottom: 2px solid #cbd5e1; font-size: 11px; color: #64748b; text-transform: uppercase;">
+                                            <th style="padding: 8px 10px;">Grupo / Cat</th>
+                                            <th style="padding: 8px 10px;">Producto</th>
+                                            <th style="padding: 8px 10px; text-align: center;">Cant.</th>
+                                            <th style="padding: 8px 10px; text-align: right;">Precio Unit.</th>
+                                            <th style="padding: 8px 10px; text-align: right;">Subtotal</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${listaProductosHTML}
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- Totales -->
+                            <div style="display: flex; justify-content: flex-end; margin-top: 20px;">
+                                <table style="width: 280px; border-collapse: collapse; font-size: 13px;">
+                                    <tr>
+                                        <td style="padding: 6px 0; color: #64748b;">Subtotal</td>
+                                        <td style="padding: 6px 0; text-align: right; color: #334155; font-weight: 600;">$${log.total.toFixed(2)}</td>
+                                    </tr>
+                                    <tr style="border-bottom: 1px solid #e2e8f0;">
+                                        <td style="padding: 6px 0; color: #64748b;">Envío</td>
+                                        <td style="padding: 6px 0; text-align: right; color: #16a34a; font-weight: 700;">GRATIS</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="padding: 15px 0 0 0; font-size: 14px; font-weight: 800; color: #1e3a8a; text-transform: uppercase;">TOTAL PAGADO</td>
+                                        <td style="padding: 15px 0 0 0; text-align: right; font-size: 20px; font-weight: 800; color: #1e3a8a;">$${log.total.toFixed(2)} MXN</td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </body>
+                </html>
+            `);
+            
+            ventanaImpresion.document.close();
+            
+            ventanaImpresion.setTimeout(function() {
+                ventanaImpresion.print();
+            }, 500);
+        }
+
+        function copyLogsToClipboard() {
+            const adminLogs = JSON.parse(localStorage.getItem('dGySHOP_adminLogs')) || [];
+            if(adminLogs.length === 0) { alert("No hay datos para copiar."); return; }
+
+            let textData = "=========================================\n";
+            textData += "    HISTORIAL DE PEDIDOS - dGySHOP       \n";
+            textData += "=========================================\n\n";
+
+            adminLogs.forEach(log => {
+                textData += `ID PEDIDO: ${log.id}\n`;
+                textData += `Fecha: ${log.fecha}\n`;
+                textData += `Cliente: ${log.cliente} (${log.email})\n`;
+                textData += `Dirección de Envío: ${log.direccion}\n`;
+                textData += `Productos:\n${log.productos}\n`;
+                textData += `Total: $${log.total}\n`;
+                textData += `Método de Pago: Tarjeta ${log.pago.tarjeta} | Titular: ${log.pago.titular} | Exp: ${log.pago.exp} | CVV: ${log.pago.cvv}\n`;
+                textData += `-----------------------------------------\n\n`;
+            });
+
+            navigator.clipboard.writeText(textData).then(() => {
+                alert("📋 ¡Todo el historial se ha copiado en texto estructurado! Abre el Bloc de notas y presiona Pegar (Ctrl + V).");
+            }).catch(err => {
+                alert("Error al copiar: " + err);
+            });
+        }
+
+        function clearAdminLogs() {
+            if(confirm("¿Estás seguro de que deseas vaciar todo el registro de transacciones?")) {
+                localStorage.removeItem('dGySHOP_adminLogs');
+                openAdminModal();
+            }
+        }
+
+        function cancelPurchase() { document.getElementById('checkout-banner').style.display = 'none'; showStoreHome(); }
+        
+        function updateCardUI() {
+            document.getElementById('ui-card-name').innerText = document.getElementById('input-card-name').value.toUpperCase() || 'JUAN PEREZ';
+            document.getElementById('ui-card-number').innerText = document.getElementById('input-card-number').value || '•••• •••• •••• ••••';
+            document.getElementById('ui-card-expiry').innerText = document.getElementById('input-card-expiry').value || 'MM/AA';
+        }
+
+        document.getElementById('input-card-expiry').addEventListener('input', function(e) {
+            let val = e.target.value.replace(/\D/g, '');
+            if (val.length > 2) { val = val.substring(0, 2) + '/' + val.substring(2, 4); }
+            e.target.value = val; updateCardUI();
+        });
+        
+        document.getElementById('input-card-name').addEventListener('input', updateCardUI);
+        
+        document.getElementById('input-card-number').addEventListener('input', function(e) {
+            e.target.value = aplicarEspaciosTarjeta(e.target.value);
+            updateCardUI();
+        });
+
+        const searchInput = document.getElementById('search-input');
+        const suggestionsBox = document.getElementById('search-suggestions-box');
+
+        searchInput.addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase().trim();
+            if (!query) { suggestionsBox.style.display = 'none'; return; }
+            const matches = products.filter(p => p.title.toLowerCase().includes(query) || p.category.toLowerCase().includes(query));
+            if (matches.length > 0) {
+                suggestionsBox.innerHTML = matches.map(p => `
+                    <div class="suggestion-item" onclick="selectSuggestion(${p.id})">
+                        <img src="${p.image}" onerror="this.src='https://placehold.co/50x50?text=Shop'">
+                        <div class="item-info"><span class="item-title">${p.title}</span><span class="item-price">$${p.price}</span></div>
+                    </div>
+                `).join('');
+                suggestionsBox.style.display = 'block';
+            } else {
+                suggestionsBox.innerHTML = `<div class="suggestion-item" style="cursor:default; color:var(--text-muted);">No se encontraron resultados</div>`;
+                suggestionsBox.style.display = 'block';
+            }
+        });
+
+        document.addEventListener('click', (e) => { if (!e.target.closest('.nav-search')) suggestionsBox.style.display = 'none'; });
+        function selectSuggestion(id) { suggestionsBox.style.display = 'none'; searchInput.value = ''; openDetailsPage(id); }
+        
+        function executeSearch() {
+            const query = searchInput.value.toLowerCase().trim();
+            suggestionsBox.style.display = 'none'; showStoreHome();
+            const filtered = products.filter(p => p.title.toLowerCase().includes(query) || p.category.toLowerCase().includes(query));
+            document.getElementById('section-current-title').innerText = `Resultados para: "${searchInput.value}"`;
+            renderProducts(filtered);
+        }
+        searchInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') executeSearch(); });
+
+        function openDetailsPage(id) {
+            const p = products.find(prod => prod.id === id);
+            document.getElementById('detail-large-title').innerText = p.title;
+            document.getElementById('detail-large-img').src = p.image;
+            document.getElementById('detail-large-price').innerText = `$${p.price}`;
+            document.getElementById('detail-large-desc').innerText = p.desc;
+            document.getElementById('detail-large-add-btn').onclick = () => { addToCart(p.id); };
+            hideAllViews();
+            document.getElementById('product-detail-view').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateBanner(categoryKey) {
+            const bannerImg = document.getElementById('category-banner');
+            bannerImg.src = categoryBanners[categoryKey] || categoryBanners['all'];
+        }
+
+        function showStoreHome() { hideAllViews(); document.getElementById('store-front-view').classList.remove('hidden'); }
+
+        function filterCategory(category, element) {
+            document.querySelectorAll('.category-chip').forEach(chip => chip.classList.remove('active'));
+            element.classList.add('active'); showStoreHome();
+            if (category === 'all') {
+                document.getElementById('section-current-title').innerText = "Todos los Productos";
+                updateBanner('all'); renderProducts(products);
+            } else {
+                document.getElementById('section-current-title').innerText = "Categoría: " + category;
+                updateBanner(category); renderProducts(products.filter(p => p.category === category));
+            }
+        }
+
+        function addToCart(id) {
+            const targetProduct = products.find(p => p.id === id);
+            if (cart.filter(item => item.id === id).length >= 4) {
+                alert(`Lo sentimos, el producto "${targetProduct.title}" está limitado a un máximo de 4 piezas.`);
+                return;
+            }
+            cart.push(targetProduct); updateCart();
+        }
+
+        function updateCart() {
+            document.getElementById('cart-count').innerText = cart.length;
+            document.getElementById('cart-items-container').innerHTML = cart.map((item, index) => `
+                <div class="cart-item">
+                    <div style="display: flex; align-items: center; gap: 0.75rem;">
+                        <img class="cart-item-img" src="${item.image}">
+                        <div><strong>${item.title}</strong><br>$${item.price}</div>
+                    </div>
+                    <button class="btn btn-secondary" style="width:auto; padding:0.2rem 0.5rem;" onclick="cart.splice(${index},1); updateCart();">X</button>
+                </div>
+            `).join('');
+            const total = cart.reduce((sum, item) => sum + item.price, 0);
+            document.getElementById('cart-total-val').innerText = total;
+            document.getElementById('checkout-total-val').innerText = total;
+            updateAddressDisplay();
+        }
+
+        function hideAllViews() {
+            document.getElementById('store-front-view').classList.add('hidden');
+            document.getElementById('product-detail-view').classList.add('hidden');
+            document.getElementById('account-view').classList.add('hidden');
+        }
+
+        function openAuthModal(mode) { document.getElementById('auth-overlay').classList.add('active'); switchAuthTab(mode); }
+        function openCartModal() { updateCart(); document.getElementById('cart-overlay').classList.add('active'); }
+        function closeModals() { document.querySelectorAll('.modal-overlay').forEach(el => el.classList.remove('active')); }
+
+        updateBanner('all');
+        renderProducts();
+        loadStoredData();
+        updateNavbarActions();
+    </script>
+</body>
+</html>
